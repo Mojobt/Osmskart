@@ -1,0 +1,6 @@
+{
+  "name": "OSMSKART",
+  "description": "OSMSKART — Modern full-stack eCommerce storefront with curated electronics, homeware, everyday carry, Razorpay & COD checkout, live order tracking, and store administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
