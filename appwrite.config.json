@@ -1,0 +1,21 @@
+{
+  "projectId": "6b1eb88600045413394f",
+  "projectName": "OSMSKART",
+  "endpoint": "https://nyc.cloud.appwrite.io/v1",
+  "sites": [
+    {
+      "$id": "osmskart",
+      "name": "OSMSKART Storefront",
+      "path": "./",
+      "framework": "other",
+      "adapter": "static",
+      "logging": true,
+      "timeout": 30,
+      "buildRuntime": "node-22",
+      "installCommand": "npm install",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "fallbackFile": "index.html"
+    }
+  ]
+}

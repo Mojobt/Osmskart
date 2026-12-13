@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCheck, Download, Eye, Plus, Printer, Search, Trash2, X } from 'lucide-react';
 import { apiFetch, formatDateTime, formatINR } from '../../lib/api';
+import { appwriteConfig, pingAppwrite } from '../../lib/appwrite';
 import {
   ORDER_STATUSES,
   type Banner,
@@ -852,6 +853,41 @@ export function AdminNotificationsAndSettingsTab({
           <input type="checkbox" checked={form.whatsappWebhookReady} onChange={(e) => setForm({ ...form, whatsappWebhookReady: e.target.checked })} />
           WhatsApp Business order alert webhook ready
         </label>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-display text-base font-bold text-slate-900">Appwrite Cloud & Sites Configuration</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Configured client endpoint, project ID, and static site origin for Appwrite Sites deployment.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              const res = await pingAppwrite();
+              notify(res.message, res.ok ? 'success' : 'error');
+            }}
+            className="px-3.5 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"
+          >
+            Test Appwrite Ping
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Appwrite Project ID</label>
+            <input type="text" readOnly value={appwriteConfig.projectId} className="w-full px-3 py-2 font-mono text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">API Endpoint</label>
+            <input type="text" readOnly value={appwriteConfig.endpoint} className="w-full px-3 py-2 font-mono text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Appwrite Site URL</label>
+            <input type="text" readOnly value={appwriteConfig.siteUrl} className="w-full px-3 py-2 font-mono text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700" />
+          </div>
+        </div>
       </div>
 
       <button type="submit" className="px-6 py-3 text-sm font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700">

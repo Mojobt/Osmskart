@@ -12,6 +12,40 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
 
+  const allowedOrigins = new Set<string>(['https://osmskart.appwrite.network']);
+  const addOrigin = (raw?: string) => {
+    if (!raw) return;
+    try {
+      allowedOrigins.add(new URL(raw.trim()).origin);
+    } catch {
+      // ignore invalid origin entries
+    }
+  };
+  addOrigin(process.env.APP_URL);
+  addOrigin(process.env.VITE_APPWRITE_SITE_URL);
+  for (const entry of (process.env.ALLOWED_ORIGINS || '').split(',')) {
+    addOrigin(entry);
+  }
+  if (!isProd) {
+    allowedOrigins.add(`http://localhost:${PORT}`);
+    allowedOrigins.add(`http://127.0.0.1:${PORT}`);
+  }
+
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   app.use('/api', createApiRouter());
 
   if (!isProd) {
