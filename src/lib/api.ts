@@ -28,15 +28,26 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   const res = await fetch(resolveApiUrl(url), { ...options, headers });
   const text = await res.text();
+  const isHtml = /^\s*<!doctype|^\s*<html/i.test(text);
   let data: unknown = {};
-  try {
-    data = text ? JSON.parse(text) : {};
-  } catch {
-    data = { error: text || 'Unexpected server response' };
+  if (!isHtml) {
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { error: text || 'Unexpected server response' };
+    }
   }
   if (!res.ok) {
-    const msg = (data as { error?: string })?.error || `Request failed (${res.status})`;
+    const fallback = isHtml
+      ? `API endpoint unreachable (${res.status}). Make sure the backend server is running or VITE_API_BASE_URL is configured.`
+      : `Request failed (${res.status})`;
+    const msg = (data as { error?: string })?.error || fallback;
     throw new Error(msg);
+  }
+  if (isHtml) {
+    throw new Error(
+      'API endpoint returned a web page instead of JSON. Make sure the backend server is running or VITE_API_BASE_URL is configured.'
+    );
   }
   return data as T;
 }

@@ -12,7 +12,10 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '2mb' }));
 
-  const allowedOrigins = new Set<string>(['https://osmskart.appwrite.network']);
+  const allowedOrigins = new Set<string>([
+    'https://osmskart.appwrite.network',
+    'https://osmskart.wasmer.app',
+  ]);
   const addOrigin = (raw?: string) => {
     if (!raw) return;
     try {
@@ -47,6 +50,9 @@ async function startServer() {
   });
 
   app.use('/api', createApiRouter());
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
 
   if (!isProd) {
     process.env.DISABLE_HMR = process.env.DISABLE_HMR || 'true';

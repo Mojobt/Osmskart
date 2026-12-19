@@ -54,6 +54,8 @@ type AdminTab =
 export function AdminDashboard() {
   const { user, login, setAdminSession, logout, navigate, refreshCatalog, settings, notify } = useStore();
   const [bootstrap, setBootstrap] = useState<{ hasAdmin: boolean; passcodeConfigured: boolean } | null>(null);
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
+  const [bootstrapLoading, setBootstrapLoading] = useState(false);
 
   // Admin auth form
   const [claimName, setClaimName] = useState('');
@@ -80,11 +82,27 @@ export function AdminDashboard() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
 
-  useEffect(() => {
-    apiFetch<{ hasAdmin: boolean; passcodeConfigured: boolean }>('/api/admin/bootstrap-status')
-      .then(setBootstrap)
-      .catch(() => setBootstrap({ hasAdmin: true, passcodeConfigured: false }));
+  const checkBootstrap = useCallback(async () => {
+    setBootstrapLoading(true);
+    setBootstrapError(null);
+    try {
+      const res = await apiFetch<{ hasAdmin: boolean; passcodeConfigured: boolean }>('/api/admin/bootstrap-status');
+      setBootstrap(res);
+    } catch (err) {
+      setBootstrap({ hasAdmin: true, passcodeConfigured: false });
+      setBootstrapError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the OSMSKART backend API. Verify the server is running.'
+      );
+    } finally {
+      setBootstrapLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void checkBootstrap();
+  }, [checkBootstrap]);
 
   const loadAdminData = useCallback(async () => {
     if (!user || user.role !== 'admin') return;
@@ -195,6 +213,21 @@ export function AdminDashboard() {
                 : 'Sign in with your authorized store administrator credentials.'}
             </p>
           </div>
+
+          {bootstrapError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-900 space-y-2">
+              <div className="font-semibold">Backend API Unreachable</div>
+              <p className="leading-relaxed">{bootstrapError}</p>
+              <button
+                type="button"
+                onClick={() => void checkBootstrap()}
+                disabled={bootstrapLoading}
+                className="px-2.5 py-1 text-xs font-semibold bg-white border border-red-300 rounded text-red-800 hover:bg-red-100 disabled:opacity-50"
+              >
+                {bootstrapLoading ? 'Checking...' : 'Retry Connection'}
+              </button>
+            </div>
+          )}
 
           {user && user.role !== 'admin' && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
